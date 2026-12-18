@@ -1,0 +1,7 @@
+//@version=6
+indicator("Mini SMA", shorttitle="SMA", overlay=true)
+len = input.int(20, "Длина", minval=1, group="Основные")
+src = input.source(close, "Источник", group="Основные")
+col = input.color(color.orange, "Цвет линии", group="Стиль")
+ma = ta.sma(src, len)
+plot(ma, "SMA", color=col, linewidth=2)

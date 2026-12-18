@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.bybit.com https://api.bytick.com wss://stream.bybit.com wss://stream.bytick.com https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#181d20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trading Master">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script src="theme-boot.js"></script>
+<title>Trading Master</title>
+</head>
+<body>
+<div id="app">
+  <main id="views">
+    <section id="view-home" class="view" aria-label="Графики" hidden>
+      <div class="search">
+        <button id="back-chart" class="back" type="button" hidden></button>
+        <input id="search" type="search" placeholder="Поиск монеты, например BTC" autocomplete="off"
+               autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div id="home-body" class="scroll"></div>
+    </section>
+
+    <section id="view-chart" class="view" aria-label="График" hidden>
+      <header class="chart-head">
+        <div class="row">
+          <button id="symbol-btn" class="symbol" type="button" aria-label="Выбрать рынок"></button>
+          <button id="star-btn" class="icon-btn" type="button" aria-label="В избранное">☆</button>
+          <div class="price-block">
+            <div id="price" class="price">—</div>
+            <div id="change" class="change"></div>
+          </div>
+        </div>
+        <div class="row tools">
+          <button id="ind-btn" class="chip fixed wide" type="button">Индикаторы</button>
+          <div id="intervals" class="chips" role="tablist" aria-label="Интервал"></div>
+          <button id="auto-btn" class="chip fixed" type="button" aria-label="Масштаб по цене">A</button>
+        </div>
+        <div id="legend" class="legend" aria-live="off"></div>
+      </header>
+      <div class="chart-wrap">
+        <div id="panes">
+          <div id="chart"></div>
+        </div>
+        <div id="ind-legend" class="ind-legend"></div>
+        <div id="chart-note" class="chart-note" hidden></div>
+        <span id="feed-dot" class="feed-dot" title="Соединение"></span>
+      </div>
+    </section>
+
+    <section id="view-trade" class="view" aria-label="Торговать" hidden>
+      <div id="trade-body" class="scroll"></div>
+    </section>
+
+    <section id="view-settings" class="view" aria-label="Настройки" hidden>
+      <div id="settings-body" class="scroll"></div>
+    </section>
+  </main>
+
+  <nav id="tabs" aria-label="Разделы">
+    <button type="button" data-view="charts" class="tab">Графики</button>
+    <button type="button" data-view="trade" class="tab">Торговать</button>
+    <button type="button" data-view="settings" class="tab">Настройки</button>
+  </nav>
+</div>
+
+<dialog id="dlg-key" aria-labelledby="dlg-key-title">
+  <form method="dialog" id="key-form" autocomplete="off">
+    <h2 id="dlg-key-title">Ключ Bybit</h2>
+    <p class="hint">Создайте на Bybit отдельный ключ для телефона: чтение и торговля, <b>без права вывода средств</b>.</p>
+    <label for="key-api">API key</label>
+    <input id="key-api" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="key-secret">API secret</label>
+    <input id="key-secret" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <fieldset>
+      <label class="radio"><input type="radio" name="key-mode" value="remember" checked>
+        <span>Запомнить на этом телефоне, зашифровав паролем</span></label>
+      <label class="radio"><input type="radio" name="key-mode" value="memory">
+        <span>Не запоминать (вводить при каждом запуске)</span></label>
+    </fieldset>
+    <div id="key-pass-fields">
+      <label for="key-pass">Пароль (не короче 8 символов, лучше фраза)</label>
+      <input id="key-pass" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="key-pass2">Повторите пароль</label>
+      <input id="key-pass2" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <p id="key-msg" class="msg" role="alert"></p>
+    <div class="buttons">
+      <button type="button" id="key-cancel" class="btn">Отмена</button>
+      <button type="submit" id="key-save" class="btn primary">Проверить и сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-unlock" aria-labelledby="dlg-unlock-title">
+  <form method="dialog" id="unlock-form" autocomplete="off">
+    <h2 id="dlg-unlock-title">Пароль от ключей</h2>
+    <label for="unlock-pass">Пароль</label>
+    <input id="unlock-pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p id="unlock-msg" class="msg" role="alert"></p>
+    <div class="buttons">
+      <button type="button" id="unlock-cancel" class="btn">Отмена</button>
+      <button type="submit" id="unlock-ok" class="btn primary">Открыть</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-coin" aria-labelledby="dlg-coin-title">
+  <h2 id="dlg-coin-title">Выбор монеты</h2>
+  <input id="coin-search" type="search" placeholder="Поиск, например BTC" autocomplete="off"
+         autocapitalize="characters" autocorrect="off" spellcheck="false">
+  <div id="coin-list" class="list tall"></div>
+  <div class="buttons"><button type="button" id="coin-cancel" class="btn">Закрыть</button></div>
+</dialog>
+
+<dialog id="dlg-confirm" aria-labelledby="dlg-confirm-title">
+  <h2 id="dlg-confirm-title">Проверьте ордер</h2>
+  <div id="confirm-body"></div>
+  <p id="confirm-note" class="msg warn"></p>
+  <div class="buttons">
+    <button type="button" id="confirm-cancel" class="btn">Назад</button>
+    <button type="button" id="confirm-send" class="btn primary" disabled>Отправить</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-ind" aria-labelledby="dlg-ind-title">
+  <h2 id="dlg-ind-title">Индикаторы</h2>
+  <div id="ind-list-body"></div>
+  <div class="buttons">
+    <button type="button" id="ind-refresh" class="btn">Обновить список</button>
+    <button type="button" id="ind-close" class="btn primary">Готово</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-ind-set" aria-labelledby="dlg-ind-set-title">
+  <h2 id="dlg-ind-set-title">Настройки</h2>
+  <div id="ind-set-body"></div>
+  <div class="buttons">
+    <button type="button" id="ind-set-default" class="btn">По умолчанию</button>
+    <button type="button" id="ind-set-cancel" class="btn">Отмена</button>
+    <button type="button" id="ind-set-ok" class="btn primary">Применить</button>
+  </div>
+</dialog>
+
+<script src="build.js"></script>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
